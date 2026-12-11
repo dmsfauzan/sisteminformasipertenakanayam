@@ -10,12 +10,15 @@
 <body class="bg-slate-100 text-slate-800 antialiased">
 <div class="min-h-screen md:flex">
     <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-emerald-950 text-emerald-50 md:static md:flex print:hidden">
-        <div class="flex items-center gap-3 px-5 py-5">
-            <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500 text-xl font-bold text-white">🐔</span>
-            <div>
-                <p class="font-semibold leading-tight">Peternakan Ayam</p>
-                <p class="text-xs text-emerald-300">Sistem Informasi</p>
+        <div class="flex items-center justify-between gap-3 px-5 py-5">
+            <div class="flex items-center gap-3">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500 text-xl font-bold text-white">🐔</span>
+                <div>
+                    <p class="font-semibold leading-tight">Peternakan Ayam</p>
+                    <p class="text-xs text-emerald-300">Sistem Informasi</p>
+                </div>
             </div>
+            <button type="button" id="sidebarClose" class="rounded-lg p-1 text-lg text-emerald-200 hover:bg-emerald-900 md:hidden" aria-label="Tutup menu">✕</button>
         </div>
         <nav class="flex-1 space-y-1 px-3 py-4 text-sm">
             @php
@@ -75,7 +78,10 @@
 </div>
 <script>
     document.getElementById('sidebarToggle')?.addEventListener('click', function () {
-        document.getElementById('sidebar')?.classList.toggle('hidden');
+        document.getElementById('sidebar')?.classList.remove('hidden');
+    });
+    document.getElementById('sidebarClose')?.addEventListener('click', function () {
+        document.getElementById('sidebar')?.classList.add('hidden');
     });
 </script>
 </body>

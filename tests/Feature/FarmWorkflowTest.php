@@ -62,6 +62,57 @@ class FarmWorkflowTest extends TestCase
         $this->assertDatabaseHas('feed_schedules', ['id' => $schedule->id, 'status' => 'selesai', 'completed_by' => $admin->id]);
     }
 
+    public function test_completed_records_store_realization_metadata(): void
+    {
+        $admin = User::factory()->create();
+        $flock = Flock::factory()->create();
+
+        $this->actingAs($admin)->post('/feed', [
+            'flock_id' => $flock->id,
+            'feed_date' => today()->format('Y-m-d'),
+            'feed_time' => '07:00',
+            'feed_type' => 'Starter',
+            'quantity' => 10,
+            'unit' => 'kg',
+            'status' => 'selesai',
+        ])->assertRedirect('/feed');
+
+        $this->assertDatabaseHas('feed_schedules', ['flock_id' => $flock->id, 'status' => 'selesai', 'completed_by' => $admin->id]);
+
+        $this->actingAs($admin)->post('/vaccinations', [
+            'flock_id' => $flock->id,
+            'vaccine_name' => 'ND',
+            'scheduled_date' => today()->format('Y-m-d'),
+            'status' => 'selesai',
+        ])->assertRedirect('/vaccinations');
+
+        $this->assertDatabaseHas('vaccination_schedules', ['flock_id' => $flock->id, 'status' => 'selesai', 'completed_by' => $admin->id]);
+    }
+
+    public function test_history_remains_visible_after_flock_is_archived(): void
+    {
+        $admin = User::factory()->create();
+        $flock = Flock::factory()->create(['name' => 'Kelompok Arsip']);
+        $schedule = FeedSchedule::create([
+            'flock_id' => $flock->id,
+            'feed_date' => today(),
+            'feed_time' => '07:00',
+            'feed_type' => 'Starter',
+            'quantity' => 10,
+            'unit' => 'kg',
+            'status' => 'selesai',
+            'completed_at' => now(),
+        ]);
+
+        $this->actingAs($admin)->delete("/flocks/{$flock->id}")->assertRedirect();
+        $this->assertSoftDeleted('flocks', ['id' => $flock->id]);
+
+        $this->actingAs($admin)->get('/feed')->assertOk()->assertSee('Kelompok Arsip');
+        $this->actingAs($admin)->get('/reports')->assertOk()->assertSee('Kelompok Arsip');
+        $this->actingAs($admin)->get('/dashboard')->assertOk();
+        $this->assertDatabaseHas('feed_schedules', ['id' => $schedule->id]);
+    }
+
     public function test_admin_cannot_create_users(): void
     {
         $admin = User::factory()->create();

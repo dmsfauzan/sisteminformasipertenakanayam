@@ -16,6 +16,6 @@ class FeedSchedule extends Model
 
     public function flock(): BelongsTo
     {
-        return $this->belongsTo(Flock::class);
+        return $this->belongsTo(Flock::class)->withTrashed();
     }
 }

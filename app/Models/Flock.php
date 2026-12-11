@@ -21,7 +21,7 @@ class Flock extends Model
 
     protected function age(): Attribute
     {
-        return Attribute::get(fn (): int => (int) $this->started_at->startOfDay()->diffInDays(today()));
+        return Attribute::get(fn (): int => (int) $this->started_at->copy()->startOfDay()->diffInDays(today()));
     }
 
     public function feedSchedules(): HasMany

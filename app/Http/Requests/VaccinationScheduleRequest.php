@@ -29,6 +29,10 @@ class VaccinationScheduleRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator): void {
+            if ($validator->errors()->hasAny(['flock_id', 'vaccine_name', 'scheduled_date'])) {
+                return;
+            }
+
             $exists = VaccinationSchedule::query()
                 ->where('flock_id', $this->input('flock_id'))
                 ->where('vaccine_name', $this->input('vaccine_name'))

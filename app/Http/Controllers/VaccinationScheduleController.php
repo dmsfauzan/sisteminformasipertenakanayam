@@ -26,7 +26,8 @@ class VaccinationScheduleController extends Controller
 
     public function store(VaccinationScheduleRequest $request): RedirectResponse
     {
-        VaccinationSchedule::create($request->validated() + ['created_by' => auth()->id(), 'updated_by' => auth()->id()]);
+        $data = $request->validated() + ['created_by' => auth()->id(), 'updated_by' => auth()->id()];
+        VaccinationSchedule::create($this->completionData($data));
 
         return redirect()->route('vaccinations.index')->with('success', 'Jadwal imunisasi berhasil ditambahkan.');
     }
@@ -38,7 +39,8 @@ class VaccinationScheduleController extends Controller
 
     public function update(VaccinationScheduleRequest $request, VaccinationSchedule $vaccination): RedirectResponse
     {
-        $vaccination->update($request->validated() + ['updated_by' => auth()->id()]);
+        $data = $request->validated() + ['updated_by' => auth()->id()];
+        $vaccination->update($this->completionData($data, $vaccination));
 
         return redirect()->route('vaccinations.index')->with('success', 'Jadwal imunisasi berhasil diperbarui.');
     }
@@ -52,8 +54,31 @@ class VaccinationScheduleController extends Controller
 
     public function complete(VaccinationSchedule $vaccination): RedirectResponse
     {
+        if ($vaccination->status === 'dibatalkan') {
+            return back()->withErrors(['status' => 'Jadwal imunisasi yang dibatalkan tidak dapat ditandai selesai.']);
+        }
+
+        if ($vaccination->status === 'selesai') {
+            return back()->with('success', 'Imunisasi sudah ditandai selesai.');
+        }
+
         $vaccination->update(['status' => 'selesai', 'completed_at' => now(), 'completed_by' => auth()->id(), 'updated_by' => auth()->id()]);
 
         return back()->with('success', 'Imunisasi ditandai selesai.');
+    }
+
+    private function completionData(array $data, ?VaccinationSchedule $vaccination = null): array
+    {
+        if ($data['status'] === 'selesai' && $vaccination?->status !== 'selesai') {
+            $data['completed_at'] = now();
+            $data['completed_by'] = auth()->id();
+        }
+
+        if ($data['status'] !== 'selesai') {
+            $data['completed_at'] = null;
+            $data['completed_by'] = null;
+        }
+
+        return $data;
     }
 }
