@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'required' => ':attribute wajib diisi.',
+    'string' => ':attribute harus berupa teks.',
+    'integer' => ':attribute harus berupa bilangan bulat.',
+    'numeric' => ':attribute harus berupa angka.',
+    'boolean' => ':attribute harus bernilai benar atau salah.',
+    'email' => ':attribute harus berupa alamat email yang valid.',
+    'date' => ':attribute harus berupa tanggal yang valid.',
+    'date_format' => ':attribute harus sesuai format :format.',
+    'unique' => ':attribute sudah digunakan.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'max' => [
+        'string' => ':attribute maksimal :max karakter.',
+        'numeric' => ':attribute maksimal :max.',
+    ],
+    'min' => [
+        'string' => ':attribute minimal :min karakter.',
+        'numeric' => ':attribute minimal :min.',
+    ],
+    'gt' => [
+        'numeric' => ':attribute harus lebih dari :value.',
+    ],
+    'before_or_equal' => ':attribute harus berupa tanggal sebelum atau sama dengan :date.',
+    'after_or_equal' => ':attribute harus berupa tanggal setelah atau sama dengan :date.',
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'email',
+        'password' => 'password',
+        'code' => 'kode kelompok',
+        'chicken_type' => 'jenis ayam',
+        'quantity' => 'jumlah',
+        'started_at' => 'tanggal mulai',
+        'coop' => 'kandang',
+        'status' => 'status',
+        'feed_date' => 'tanggal pakan',
+        'feed_time' => 'waktu pakan',
+        'feed_type' => 'jenis pakan',
+        'unit' => 'satuan',
+        'flock_id' => 'kelompok ternak',
+        'vaccine_name' => 'nama vaksin',
+        'scheduled_date' => 'tanggal imunisasi',
+        'next_date' => 'tanggal berikutnya',
+        'role' => 'peran',
+        'is_active' => 'status akun',
+    ],
+];
