@@ -49,11 +49,15 @@ class UserController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
-        if ($user->isSuperAdmin() && User::where('role', 'super_admin')->count() === 1) {
-            return back()->withErrors(['user' => 'Super Admin terakhir tidak dapat dihapus.']);
-        } if ($user->is(auth()->user())) {
+        if ($user->is(auth()->user())) {
             return back()->withErrors(['user' => 'Akun sendiri tidak dapat dihapus.']);
-        } $user->delete();
+        }
+
+        if ($user->isSuperAdmin() && User::where('role', 'super_admin')->where('is_active', true)->whereKeyNot($user->id)->doesntExist()) {
+            return back()->withErrors(['user' => 'Super Admin aktif terakhir tidak dapat dihapus.']);
+        }
+
+        $user->delete();
 
         return back()->with('success', 'Akun berhasil dihapus.');
     }

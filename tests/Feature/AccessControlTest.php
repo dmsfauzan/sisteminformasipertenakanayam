@@ -38,6 +38,32 @@ class AccessControlTest extends TestCase
         $this->get('/login')->assertOk()->assertSee('Masuk');
     }
 
+    public function test_form_pages_render_for_super_admin(): void
+    {
+        $superAdmin = User::factory()->create(['role' => 'super_admin']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($superAdmin)->get('/flocks/create')->assertOk()->assertSee('Tambah Kelompok Ternak');
+        $this->actingAs($superAdmin)->get('/feed/create')->assertOk()->assertSee('Tambah Jadwal Pakan');
+        $this->actingAs($superAdmin)->get('/vaccinations/create')->assertOk()->assertSee('Tambah Jadwal Imunisasi');
+        $this->actingAs($superAdmin)->get('/users/create')->assertOk()->assertSee('Tambah Akun');
+        $this->actingAs($superAdmin)->get("/users/{$admin->id}/edit")->assertOk()->assertSee('Ubah Akun');
+    }
+
+    public function test_report_can_be_exported_as_csv(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->get('/reports?csv=1')->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
+    }
+
+    public function test_inactive_user_is_logged_out(): void
+    {
+        $admin = User::factory()->create(['is_active' => false]);
+
+        $this->actingAs($admin)->get('/dashboard')->assertRedirect('/login');
+    }
+
     public function test_guest_is_redirected_from_protected_pages(): void
     {
         $this->get('/flocks')->assertRedirect('/login');

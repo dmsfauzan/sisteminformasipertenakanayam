@@ -32,7 +32,8 @@ class ReportController extends Controller
         foreach ($vaccinations as $item) {
             $lines->push(['Imunisasi', $item->flock->name, $item->scheduled_date->format('d-m-Y'), $item->vaccine_name, $item->status]);
         }
-        $csv = $lines->map(fn ($row) => implode(',', array_map(fn ($value) => '"'.str_replace('"', '""', $value).'"', $row)))->implode("\n");
+        $sanitize = fn (string $value): string => preg_match('/^[=+\-@]/', $value) ? "'".$value : $value;
+        $csv = $lines->map(fn ($row) => implode(',', array_map(fn ($value) => '"'.str_replace('"', '""', $sanitize((string) $value)).'"', $row)))->implode("\n");
 
         return response("\xEF\xBB\xBF".$csv, 200, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="laporan-peternakan.csv"']);
     }

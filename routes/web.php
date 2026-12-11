@@ -16,7 +16,7 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [AuthController::class, 'store'])->middleware('throttle:6,1');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::post('logout', [AuthController::class, 'destroy'])->name('logout');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
